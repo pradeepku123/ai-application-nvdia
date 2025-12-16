@@ -1,0 +1,22 @@
+[
+  {
+    "question": "What is the capital of France?",
+    "ground_truth": "The capital of France is Paris.",
+    "context": ["Paris is the capital and most populous city of France."]
+  },
+  {
+    "question": "What is the chemical symbol for Gold?",
+    "ground_truth": "The chemical symbol for gold is Au.",
+    "context": ["Gold is a chemical element with the symbol Au and atomic number 79."]
+  },
+  {
+    "question": "Who wrote 'Romeo and Juliet'?",
+    "ground_truth": "Romeo and Juliet was written by William Shakespeare.",
+    "context": ["Romeo and Juliet is a tragedy written by William Shakespeare early in his career."]
+  },
+  {
+    "question": "What acts as the powerhouse of the cell?",
+    "ground_truth": "Mitochondria are known as the powerhouse of the cell.",
+    "context": ["Mitochondria are often referred to as the powerhouse of the cell because they generate most of the cell's supply of adenosine triphosphate (ATP)."]
+  }
+]

@@ -4,24 +4,23 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 import os
+import json
 from ragas import evaluate
-from ragas.metrics import answer_relevancy, answer_correctness
+from ragas.metrics import answer_relevancy, answer_correctness, context_recall, context_precision
 from datasets import Dataset
 from src.ai_service import AIService
 
 def plot_benchmark_comparison(results, output_path="reports/performance_chart.png"):
-    metrics = ["answer_relevancy", "answer_correctness"]
-    labels = ["Relevancy", "Correctness"]
+    metrics = ["answer_relevancy", "answer_correctness", "context_recall", "context_precision"]
+    labels = ["Relevancy", "Correctness", "Recall", "Precision"]
     
     scores = []
     for m in metrics:
-        # EvaluateResult object does not support .get(), access via item
         try:
             val = results[m]
         except KeyError:
             val = 0.0
 
-        # Robust conversion handles scalars, lists, arrays, and NaNs
         try:
             val_arr = np.atleast_1d(val)
             val_scalar = val_arr[0]
@@ -31,17 +30,17 @@ def plot_benchmark_comparison(results, output_path="reports/performance_chart.pn
         except Exception:
             scores.append(0.0)
             
-    benchmarks = [0.8, 0.8] # Industry Standards
+    benchmarks = [0.85, 0.85, 0.85, 0.85] # Higher Standards for Multi-Domain
     
     x = np.arange(len(labels))
     width = 0.35
     
-    fig, ax = plt.subplots(figsize=(8, 6))
+    fig, ax = plt.subplots(figsize=(10, 6))
     rects1 = ax.bar(x - width/2, scores, width, label='Nvidia Model', color='#76b900') # Nvidia Green
-    rects2 = ax.bar(x + width/2, benchmarks, width, label='Industry Standard', color='gray', alpha=0.5)
+    rects2 = ax.bar(x + width/2, benchmarks, width, label='Target Benchmark', color='gray', alpha=0.5)
     
     ax.set_ylabel('Score (0-1)')
-    ax.set_title('AI Model Performance vs Industry Standards')
+    ax.set_title('Evaluation on Multi-Domain Dataset')
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
     ax.set_ylim(0, 1.1)
@@ -61,7 +60,6 @@ def plot_benchmark_comparison(results, output_path="reports/performance_chart.pn
     autolabel(rects2)
     
     fig.tight_layout()
-    # Create dir if not exists
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     plt.savefig(output_path)
     plt.close()
@@ -76,17 +74,23 @@ def test_smoke_generation():
 
 def test_comprehensive_evaluation(llm, embeddings):
     """
-    Evaluates model on Relevancy and Correctness, and generates a comparison chart.
+    Evaluates model on Relevancy, Correctness, Recall, and Precision using external dataset.
     """
-    # 1. Test Data
-    questions = ["What is the capital of France?"]
-    ground_truths = ["The capital of France is Paris."]
+    # 1. Load Test Data
+    data_path = os.path.join(os.path.dirname(__file__), "test_data.json")
+    with open(data_path, "r") as f:
+        test_items = json.load(f)
+        
+    questions = [i["question"] for i in test_items]
+    ground_truths = [i["ground_truth"] for i in test_items]
+    contexts = [i["context"] for i in test_items]
     
     # 2. Get AI Responses
     service = AIService()
     answers = []
-    print("\nQuerying Model for Evaluation...")
+    print(f"\nQuerying Model for {len(questions)} evaluation questions...")
     for q in questions:
+        # Use simple prompt, stripping complex logic to ensure Ragas parsing works well
         ans = service.get_response(q, stream=False)
         answers.append(ans)
     
@@ -94,7 +98,7 @@ def test_comprehensive_evaluation(llm, embeddings):
     data = {
         'question': questions,
         'answer': answers,
-        'contexts': [["N/A"]],
+        'contexts': contexts,
         'ground_truth': ground_truths
     }
     dataset = Dataset.from_dict(data)
@@ -103,7 +107,7 @@ def test_comprehensive_evaluation(llm, embeddings):
     print("Running Ragas Metrics...")
     results = evaluate(
         dataset=dataset,
-        metrics=[answer_relevancy, answer_correctness],
+        metrics=[answer_relevancy, answer_correctness, context_recall, context_precision],
         llm=llm,
         embeddings=embeddings
     )
@@ -114,7 +118,6 @@ def test_comprehensive_evaluation(llm, embeddings):
     plot_benchmark_comparison(results)
     
     # 6. Assertion
-    # Use robust extraction for assertion
     try:
         correctness = results["answer_correctness"]
     except KeyError:
@@ -127,4 +130,4 @@ def test_comprehensive_evaluation(llm, embeddings):
             correctness = correctness.item()
     except: pass
     
-    assert correctness > 0.5, f"Correctness {correctness} is below threshold 0.5"
+    assert correctness > 0.5, f"Average Correctness {correctness} is below threshold 0.5"
