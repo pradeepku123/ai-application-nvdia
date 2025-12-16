@@ -1,0 +1,14 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+class Config:
+    NVIDIA_API_KEY = os.environ.get("NVIDIA_API_KEY")
+    NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
+    MODEL_NAME = "nvidia/nemotron-3-nano-30b-a3b"
+    
+    @classmethod
+    def validate(cls):
+        if not cls.NVIDIA_API_KEY or cls.NVIDIA_API_KEY == "your_nvidia_api_key_here":
+            raise ValueError("NVIDIA_API_KEY is not set correctly in .env file.")
