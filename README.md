@@ -60,6 +60,13 @@ This project uses **AppTest** (via `pytest`) and **Ragas** to ensure model quali
 uv run pytest
 ```
 
+### RAG Evaluation
+To specifically test the RAG pipeline with Ragas metrics (Relevancy, Correctness, Recall, Precision):
+```bash
+uv run pytest tests/test_rag.py
+```
+
+
 ### Test Reports
 After running tests, a self-contained HTML report is generated at:
 ```

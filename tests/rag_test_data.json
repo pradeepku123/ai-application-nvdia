@@ -1,0 +1,30 @@
+[
+    {
+        "question": "What does NVIDIA design?",
+        "ground_truth": "NVIDIA designs graphics processing units (GPUs), application programming interfaces (APIs) for data science and high-performance computing, and system on a chip units (SoCs) for the mobile computing and automotive markets.",
+        "context": [
+            "It is a software and fabless company which designs graphics processing units (GPUs), application programming interface (API) for data science and high-performance computing as well as system on a chip units (SoCs) for the mobile computing and automotive market."
+        ]
+    },
+    {
+        "question": "What is CUDA?",
+        "ground_truth": "CUDA is an API provided by NVIDIA that allows the creation of massively parallel programs which utilize GPUs.",
+        "context": [
+            "In addition to GPU manufacturing, Nvidia provides an API called CUDA that allows the creation of massively parallel programs which utilize GPUs."
+        ]
+    },
+    {
+        "question": "Where is NVIDIA based?",
+        "ground_truth": "NVIDIA is based in Santa Clara, California and incorporated in Delaware.",
+        "context": [
+            "NVIDIA Corporation is an American multinational technology company incorporated in Delaware and based in Santa Clara, California."
+        ]
+    },
+    {
+        "question": "What is the NVIDIA Inception program?",
+        "ground_truth": "The NVIDIA Inception program is designed to support startups in AI and Data Science.",
+        "context": [
+            "They operate the NVIDIA Inception program to support startups in AI and Data Science."
+        ]
+    }
+]

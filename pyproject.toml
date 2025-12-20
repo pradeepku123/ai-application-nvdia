@@ -12,6 +12,13 @@ dependencies = [
     "langchain-huggingface>=0.3.0",
     "sentence-transformers>=3.3.1",
     "matplotlib>=3.10.8",
+    "langchain-nvidia-ai-endpoints>=1.0.0",
+    "faiss-cpu>=1.13.1",
+    "pypdf>=6.4.2",
+    "langchain>=0.3.0",
+    "langchain-community>=0.4.1",
+    "pytest>=9.0.2",
+    "pytest-html>=4.1.1",
 ]
 
 [tool.pytest.ini_options]

@@ -1,0 +1,6 @@
+NVIDIA Corporation is an American multinational technology company incorporated in Delaware and based in Santa Clara, California. 
+It is a software and fabless company which designs graphics processing units (GPUs), application programming interface (API) for data science and high-performance computing as well as system on a chip units (SoCs) for the mobile computing and automotive market. 
+NVIDIA is a global leader in artificial intelligence hardware and software.
+Its professional line of GPUs are used in workstations for applications in such fields as architecture, engineering and construction, media and entertainment, automotive, scientific research, and manufacturing design.
+In addition to GPU manufacturing, Nvidia provides an API called CUDA that allows the creation of massively parallel programs which utilize GPUs. 
+They operate the NVIDIA Inception program to support startups in AI and Data Science.
