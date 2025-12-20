@@ -1,20 +1,26 @@
-# Nvidia AI Application
+# Nvidia AI RAG Application
 
-This project is a Python-based CLI application that integrates with NVIDIA's **Nemotron-3** LLM. It features a modern project structure, automated testing with Ragas for AI response evaluation, and comprehensive HTML reporting.
+This project is a powerful Python-based **Retrieval-Augmented Generation (RAG)** system that leverages **NVIDIA's AI Endpoints** for state-of-the-art inference and embeddings. I leverages **Langchain**, **FAISS**, and **Ragas** to build a robust, testable, and high-performance QA pipeline.
 
 ## Features
 
-- **NVIDIA Link**: Seamless integration with `nvidia/nemotron-3-nano-30b-a3b` via OpenAI-compatible API.
-- **Streaming Responses**: Real-time text generation in the console.
-- **Robust Architecture**: Separation of concerns with a dedicated `src/` service layer.
-- **AI Evaluation**: Integrated **Ragas** pipeline to test "Answer Relevancy" using local embeddings (`all-MiniLM-L6-v2`).
-- **Test Reporting**: Automated generation of detailed HTML test reports.
-- **Dependency Management**: Powered by **uv** for fast, reliable package management.
+- **Advanced LLM**: Integrates with **Meta Llama 3.1 405B** (via NVIDIA API) for high-quality reasoning.
+- **RAG Architecture**:
+  - **Ingestion**: Supports PDF and Text file ingestion from a local `data/` directory.
+  - **Embeddings**: Uses **NVIDIA's NV-EmbedQA-E5-v5** model for superior semantic search.
+  - **Vector Store**: High-performance local vector search using **FAISS**.
+- **AI Evaluation**: Comprehensive evaluation pipeline using **Ragas** to measure:
+  - Answer Relevancy
+  - Answer Correctness
+  - Context Recall
+  - Context Precision
+- **Visual Reporting**: Generates HTML test reports with **embedded performance charts** validating model quality against benchmarks.
+- **Modern Tooling**: Built with **uv** for fast package management and **Pytest** for testing.
 
 ## Prerequisites
 
 - **Python 3.12+**
-- **uv**: The robust Python package manager. [Install uv](https://github.com/astral-sh/uv).
+- **uv**: [Install uv](https://github.com/astral-sh/uv).
 - **NVIDIA API Key**: You need an API key from the NVIDIA Developer program.
 
 ## Installation & Setup
@@ -26,15 +32,14 @@ This project is a Python-based CLI application that integrates with NVIDIA's **N
    ```
 
 2. **Initialize Environment**
-   `uv` will handle virtual environment creation and dependency installation automatically when you run commands. You can explicitly sync if desired:
    ```bash
    uv sync
    ```
 
 3. **Configure Environment Variables**
-   Create a `.env` file in the root directory:
+   Create a `.env` file from the example:
    ```bash
-   cp .env.example .env  # If example exists, otherwise create manually
+   cp .env.example .env
    ```
    Add your API key:
    ```ini
@@ -43,48 +48,66 @@ This project is a Python-based CLI application that integrates with NVIDIA's **N
 
 ## Usage
 
-To run the main chat application:
+### 1. Add Data
+Place your documents (PDFs, TXT files) in the `data/` directory.
+```bash
+mkdir -p data
+# Copy your files here
+cp ~/my_docs/policy.pdf data/
+```
 
+### 2. Run the Application
+The `main.py` script will ingest documents from `data/`, create the vector index, and run a sample query.
 ```bash
 uv run main.py
 ```
 
-This will trigger the `AIService` to send a default prompt ("what can i do") to the model and stream the response to your terminal.
-
 ## Testing & Evaluation
 
-This project uses **AppTest** (via `pytest`) and **Ragas** to ensure model quality.
+We use **Ragas** to scientifically evaluate the RAG pipeline's performance.
 
-### Run Tests
+### Run All Tests
 ```bash
 uv run pytest
 ```
 
-### RAG Evaluation
-To specifically test the RAG pipeline with Ragas metrics (Relevancy, Correctness, Recall, Precision):
+### Run RAG Evaluation Specific Tests
+This test suite ingests sample data, queries the model, calculates Ragas metrics, and generates a performance chart.
 ```bash
 uv run pytest tests/test_rag.py
 ```
 
+### Synthetic Data Generation
+You can automatically generate test cases from your own documents using the Ragas Testset Generator:
+```bash
+uv run python -m src.synthetic_data
+```
+This produces `tests/synthetic_data.json`. You can then run evaluation on this synthetic set:
+```bash
+uv run pytest tests/test_rag_synthetic.py
+```
+
 
 ### Test Reports
-After running tests, a self-contained HTML report is generated at:
-```
-reports/test_report.html
-```
-Open this file in your browser to view detailed test results, including Ragas evaluation scores.
+A detailed HTML report is generated at `reports/test_report.html`. This report includes:
+- Pass/Fail status for tests.
+- **Embedded Performance Chart**: A visual comparison of your RAG system's metrics against target benchmarks.
 
 ## Project Structure
 
 ```
 ├── src/
-│   ├── ai_service.py       # Core logic for NVIDIA API interaction
-│   └── config.py           # Configuration and environment validation
+│   ├── rag_service.py      # Main RAG logic (Ingestion, Retrieval, Generation)
+│   ├── config.py           # Configuration (Model names, API keys)
+│   └── ai_service.py       # (Legacy) Direct Chat logic
 ├── tests/
-│   ├── conftest.py         # Pytest fixtures (LLM, Embeddings setup)
-│   └── test_chat.py        # Functional and Ragas evaluation tests
-├── reports/                # Generated test reports
+│   ├── test_rag.py         # Ragas evaluation tests
+│   ├── rag_test_data.json  # Ground truth data for evaluation
+│   ├── utils.py            # Chart generation utilities
+│   └── conftest.py         # Pytest fixtures
+├── data/                   # Directory for RAG documents
+├── reports/                # HTML reports and performance charts
 ├── main.py                 # Application entry point
-├── pyproject.toml          # Project dependencies and configs
+├── pyproject.toml          # Project dependencies
 └── README.md
 ```

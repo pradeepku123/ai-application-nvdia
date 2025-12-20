@@ -72,7 +72,7 @@ def test_smoke_generation():
     assert ans
     assert len(ans) > 0
 
-def test_comprehensive_evaluation(llm, embeddings):
+def test_comprehensive_evaluation(llm, embeddings, logger):
     """
     Evaluates model on Relevancy, Correctness, Recall, and Precision using external dataset.
     """
@@ -88,7 +88,7 @@ def test_comprehensive_evaluation(llm, embeddings):
     # 2. Get AI Responses
     service = AIService()
     answers = []
-    print(f"\nQuerying Model for {len(questions)} evaluation questions...")
+    logger.info(f"Querying Model for {len(questions)} evaluation questions...")
     for q in questions:
         # Use simple prompt, stripping complex logic to ensure Ragas parsing works well
         ans = service.get_response(q, stream=False)
@@ -104,7 +104,7 @@ def test_comprehensive_evaluation(llm, embeddings):
     dataset = Dataset.from_dict(data)
     
     # 4. Ragas Evaluation
-    print("Running Ragas Metrics...")
+    logger.info("Running Ragas Metrics...")
     results = evaluate(
         dataset=dataset,
         metrics=[answer_relevancy, answer_correctness, context_recall, context_precision],
@@ -112,7 +112,7 @@ def test_comprehensive_evaluation(llm, embeddings):
         embeddings=embeddings
     )
     
-    print(f"\nEvaluation Results: {results}")
+    logger.info(f"Evaluation Results: {results}")
     
     # 5. Generate Chart
     plot_benchmark_comparison(results)

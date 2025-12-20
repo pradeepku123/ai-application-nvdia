@@ -20,6 +20,19 @@ def llm(api_key):
         temperature=0.1
     )
 
+import logging
+
+@pytest.fixture(scope="session")
+def logger():
+    logger = logging.getLogger(__name__)
+    return logger
+
+@pytest.fixture(scope="session", autouse=True)
+def setup_logging(logger):
+    logger.info("Starting Test Session")
+    yield
+    logger.info("Finished Test Session")
+
 @pytest.fixture(scope="session")
 def embeddings():
     return HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")

@@ -9,7 +9,7 @@ from src.rag_service import RAGService
 from tests.utils import plot_benchmark_comparison
 import pytest_html
 
-def test_rag_evaluation(llm, embeddings, extras):
+def test_rag_evaluation(llm, embeddings, extras, logger):
     """
     Evaluates the RAG Service using Ragas metrics.
     """
@@ -21,7 +21,7 @@ def test_rag_evaluation(llm, embeddings, extras):
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     data_dir = os.path.join(base_dir, "data")
     
-    print(f"\nIngesting data from: {data_dir}")
+    logger.info(f"Ingesting data from: {data_dir}")
     rag_service.ingest_data(data_dir)
     
     # 2. Load Evaluation Data
@@ -36,7 +36,7 @@ def test_rag_evaluation(llm, embeddings, extras):
     answers = [] # Generated answer strings
     retrieved_contexts = [] # List of lists of strings (page_content)
     
-    print(f"\nQuerying RAG Service for {len(questions)} evaluation questions...")
+    logger.info(f"Querying RAG Service for {len(questions)} evaluation questions...")
     for q in questions:
         response = rag_service.query(q)
         
@@ -63,7 +63,7 @@ def test_rag_evaluation(llm, embeddings, extras):
     dataset = Dataset.from_dict(data)
     
     # 5. Run Evaluation
-    print("\nRunning Ragas Metrics...")
+    logger.info("Running Ragas Metrics...")
     results = evaluate(
         dataset=dataset,
         metrics=[answer_relevancy, answer_correctness, context_recall, context_precision],
@@ -71,7 +71,7 @@ def test_rag_evaluation(llm, embeddings, extras):
         embeddings=embeddings
     )
     
-    print(f"\nRAG Evaluation Results: {results}")
+    logger.info(f"RAG Evaluation Results: {results}")
     
     # 6. Generate Chart
     chart_path = "reports/rag_performance_chart.png"
@@ -86,7 +86,7 @@ def test_rag_evaluation(llm, embeddings, extras):
             html = f'<div style="margin-top: 20px;"><h3>Different Metrics Performance</h3><img src="data:image/png;base64,{encoded}" style="width: 800px; border: 1px solid #ccc;" /></div>'
             extras.append(pytest_html.extras.html(html))
         except Exception as e:
-            print(f"Failed to attach image to report: {e}")
+            logger.error(f"Failed to attach image to report: {e}")
 
     # 7. Check Thresholds
     # Context recall is critical for RAG

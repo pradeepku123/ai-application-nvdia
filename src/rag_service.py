@@ -8,6 +8,10 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
 from src.config import Config
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 class RAGService:
     def __init__(self):
         Config.validate()
@@ -26,9 +30,9 @@ class RAGService:
         self.vector_store = None
         self.chain = None
 
-    def ingest_data(self, directory_path: str):
-        """Loads data from a directory, creates embeddings, and initializes the vector store."""
-        print(f"Loading documents from {directory_path}...")
+    def load_documents(self, directory_path: str):
+        """Loads documents from a directory returning a list of Documents."""
+        logger.info(f"Loading documents from {directory_path}...")
         
         # Load documents (PDFs and Text files)
         pdf_loader = DirectoryLoader(directory_path, glob="**/*.pdf", loader_cls=PyPDFLoader)
@@ -38,28 +42,35 @@ class RAGService:
         try:
             docs.extend(pdf_loader.load())
         except Exception as e:
-            print(f"No PDFs found or error loading PDFs: {e}")
+            logger.warning(f"No PDFs found or error loading PDFs: {e}")
             
         try:
             docs.extend(text_loader.load())
         except Exception as e:
-            print(f"No text files found or error loading text files: {e}")
+            logger.warning(f"No text files found or error loading text files: {e}")
             
         if not docs:
-            print("No documents found.")
-            return
+            logger.warning("No documents found.")
+            return []
 
-        print(f"Loaded {len(docs)} documents.")
+        logger.info(f"Loaded {len(docs)} documents.")
+        return docs
+
+    def ingest_data(self, directory_path: str):
+        """Loads data from a directory, creates embeddings, and initializes the vector store."""
+        docs = self.load_documents(directory_path)
+        if not docs:
+            return
 
         # Split documents
         text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
         splits = text_splitter.split_documents(docs)
-        print(f"Created {len(splits)} chunks.")
+        logger.info(f"Created {len(splits)} chunks.")
 
         # Create Vector Store
-        print("Creating embeddings and vector store...")
+        logger.info("Creating embeddings and vector store...")
         self.vector_store = FAISS.from_documents(documents=splits, embedding=self.embeddings)
-        print("Vector store created.")
+        logger.info("Vector store created.")
 
         # Initialize Chain with LCEL
         retriever = self.vector_store.as_retriever()
@@ -83,7 +94,7 @@ Question: {question}
         if not self.chain:
             return {"result": "Please ingest data first using ingest_data().", "source_documents": []}
         
-        print(f"Querying: {question}")
+        logger.info(f"Querying: {question}")
         # LCEL returns string directly with StrOutputParser
         result_text = self.chain.invoke(question)
         
